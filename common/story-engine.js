@@ -103,6 +103,9 @@ function showScene(i) {
   $('moral').hidden = !s.moral;
   if (s.moral) { $('moral-th').textContent = s.moral.th; $('moral-en').textContent = s.moral.en; }
 
+  // ให้นิทานแต่ละเรื่องทำอะไรเพิ่มเองได้ เช่น ย้ายลูกโป่งคำพูดไปหาคนพูด
+  if (STORY.onScene) STORY.onScene(s, i);
+
   // อัปเดตตัวนับฉาก จุด และปุ่ม
   $('counter').textContent = `${STORY.titleEn} · ฉากที่ ${i + 1} / Scene ${i + 1} of ${scenes.length}`;
   [...$('dots').children].forEach((d, n) => d.classList.toggle('on', n === i));
@@ -311,6 +314,8 @@ const sounds = {
   // ตอบผิด: เสียง "อุ๊ย" ต่ำลง
   oops() { const { o, t } = tone(330, 0, .3, 'square', .07); o.frequency.exponentialRampToValueAtTime(165, t + .25); }
 };
+// นิทานแต่ละเรื่องเพิ่มเสียงประกอบของตัวเองได้ (STORY.sounds)
+Object.assign(sounds, STORY.sounds || {});
 // เล่นเสียงประกอบ (ถ้าเริ่มแล้ว และไม่ได้ปิดเสียง)
 function sfx(name) {
   if (started && voiceMode !== 'off' && sounds[name]) sounds[name]();
