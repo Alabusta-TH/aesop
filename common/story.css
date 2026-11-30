@@ -1,0 +1,244 @@
+/* =========================================================
+   story.css — การตกแต่งที่ "ทุกเรื่อง" ใช้ร่วมกัน
+   (กล่องข้อความ ปุ่ม เสียง คำถาม โหมดวิดีโอ)
+   ส่วนตัวละครของแต่ละเรื่อง อยู่ในไฟล์นิทานเรื่องนั้นเอง
+   ========================================================= */
+
+:root {
+  --bg: #fff6e5;        /* สีพื้นหลังหน้าเว็บ */
+  --ink: #3b2a1a;       /* สีตัวหนังสือ */
+  --card: #ffffff;      /* สีกล่องข้อความ */
+  --accent: #ff7a59;    /* สีปุ่ม */
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Mali", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+svg text { font-family: "Mali", sans-serif; }
+
+/* ป้าย hidden = ซ่อนจริงๆ เสมอ */
+[hidden] { display: none !important; }
+
+/* ลิงก์กลับห้องสมุด */
+.home {
+  align-self: flex-start;
+  color: var(--ink); text-decoration: none;
+  background: #ffe1d6; border-radius: 999px; padding: 6px 14px; font-size: 15px;
+}
+
+h1 { margin: 8px 0 2px; font-size: clamp(22px, 4vw, 34px); text-align: center; }
+.subtitle { margin: 0 0 12px; opacity: .7; font-size: clamp(14px, 2.4vw, 18px); text-align: center; }
+
+.stage { width: 100%; max-width: 900px; position: relative; }
+.stage svg { width: 100%; height: auto; display: block; border-radius: 24px;
+             box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+
+/* กล่องข้อความเล่าเรื่อง 2 ภาษา */
+.caption {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px 22px;
+  margin-top: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08);
+}
+.caption .th { font-size: clamp(18px, 3vw, 24px); font-weight: 700; margin: 0 0 6px; }
+.caption .en { font-size: clamp(15px, 2.4vw, 19px); margin: 0; color: #6b5a48; }
+
+/* กล่อง "ข้อคิด" ตอนจบเรื่อง */
+.moral {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  background: #fff3c4;
+  border: 2px dashed #f2c14e;
+  border-radius: 14px;
+}
+.moral span { display: block; }
+.moral .m-th { font-weight: 700; font-size: clamp(17px, 2.8vw, 22px); }
+.moral .m-en { color: #6b5a48; font-size: clamp(14px, 2.3vw, 18px); }
+
+/* ปุ่มต่างๆ */
+.controls { display: flex; gap: 10px; align-items: center; justify-content: center;
+            flex-wrap: wrap; margin-top: 14px; }
+button {
+  font: inherit; font-size: 17px;
+  background: var(--accent); color: white;
+  border: 0; border-radius: 999px;
+  padding: 10px 20px; cursor: pointer;
+}
+button.soft { background: #ffe1d6; color: var(--ink); }
+button:disabled { opacity: .35; cursor: default; }
+
+/* จุดบอกว่าอยู่ฉากไหน */
+.dots { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.dots span { width: 12px; height: 12px; border-radius: 50%; background: #ead8c3; }
+.dots span.on { background: var(--accent); transform: scale(1.25); }
+
+/* ---------- ท่าขยับที่ใช้ได้ทุกเรื่อง ---------- */
+@keyframes bounce   { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@keyframes swing    { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes shake    { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes graze    { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes flee     { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes drift    { from { transform: translateX(-200px); } to { transform: translateX(950px); } }
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes fadeUp   { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes pop      { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes drip     { from { transform: translateY(0); opacity: 1; } to { transform: translateY(14px); opacity: 0; } }
+@keyframes tickPop  { from { transform: scale(1.6); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+
+.play .caption { animation: fadeUp .8s ease-out .3s both; }
+
+/* ลูกโป่งคำพูด (ตำแหน่งในภาพ กำหนดในไฟล์นิทานแต่ละเรื่อง) */
+.bubble { transform-box: fill-box; transform-origin: 0% 100%; }
+.bubble, .tail-say, .tail-think { display: none; }
+[data-bubble="say"]   .bubble, [data-bubble="think"] .bubble { display: inline; }
+[data-bubble="say"]   .tail-say   { display: inline; }
+[data-bubble="think"] .tail-think { display: inline; }
+.play .bubble { animation: pop .4s ease-out .4s both; }
+
+/* ---------- เสียง ---------- */
+/* ไฮไลต์บรรทัดที่กำลังอ่านออกเสียง */
+.caption p, .moral span { transition: background .3s, box-shadow .3s; border-radius: 8px; }
+.reading { background: #fff3c4; box-shadow: 0 0 0 6px #fff3c4; }
+
+.sound-row { display: flex; gap: 8px; align-items: center; justify-content: center;
+             flex-wrap: wrap; margin-top: 12px; font-size: 16px; }
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.seg button { padding: 8px 14px; font-size: 15px; background: #ffe1d6; color: var(--ink); }
+.seg button.on { background: var(--accent); color: #fff; }
+.note { margin: 10px 0 0; font-size: 14px; color: #9a5b2e; text-align: center; max-width: 700px; }
+
+/* หน้าจอ "เริ่มเล่านิทาน" (เบราว์เซอร์ให้เปิดเสียงได้หลังจากกดปุ่มแล้วเท่านั้น) */
+.start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+         background: rgba(255, 246, 229, .55); border-radius: 24px; }
+.start button { font-size: clamp(20px, 3.5vw, 28px); padding: 16px 32px;
+                box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+
+/* ---------- คำถามชวนคิด ---------- */
+.quiz {
+  width: 100%; max-width: 900px; box-sizing: border-box;
+  background: var(--card); border-radius: 24px; padding: 22px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  text-align: center;
+  position: relative;
+  animation: fadeUp .5s ease-out both;
+}
+.q-count { margin: 0; color: #9a7b5c; font-size: 15px; }
+.q-th { margin: 8px 0 4px; font-size: clamp(20px, 3.6vw, 28px); }
+.q-en { margin: 0 0 16px; color: #6b5a48; font-size: clamp(15px, 2.5vw, 19px); }
+
+.options { display: grid; gap: 10px; }
+.options button {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; text-align: left;
+  background: #fff6e5; color: var(--ink);
+  border: 3px solid #ffd9c7; border-radius: 18px; padding: 12px 18px;
+}
+.options button span { display: block; }
+/* ป้าย ก/A ข/B ค/C หน้าตัวเลือก */
+.options .o-label {
+  flex: none; width: 50px; height: 50px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+}
+.o-label b { font-size: 20px; }
+.o-label i { font-size: 12px; font-style: normal; opacity: .9; }
+.options .o-th { font-weight: 700; font-size: clamp(17px, 2.8vw, 21px); }
+.options .o-en { font-size: clamp(14px, 2.3vw, 17px); color: #6b5a48; }
+.options button:disabled { opacity: 1; }
+.options button.dim { opacity: .45; }
+.options button.right { background: #dff5d8; border-color: #6cc24a; opacity: 1; }
+.options button.wrong { background: #ffe3e3; border-color: #ff8a8a; opacity: .6;
+                        animation: shake .2s linear 3; }
+
+.feedback { min-height: 1.5em; margin: 14px 0 0; font-size: 19px; font-weight: 700; }
+.feedback.good { color: #3f8f2c; }
+.feedback.bad  { color: #d0453a; }
+.why { margin: 6px 0 0; color: #6b5a48; font-size: clamp(15px, 2.5vw, 18px); }
+.why:empty { display: none; }
+#q-next { margin-top: 12px; }
+
+/* ตัวเลขนับถอยหลัง (ใช้ในโหมดวิดีโอ) */
+.countdown {
+  position: absolute; top: 18px; right: 18px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 44px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px rgba(0,0,0,.2);
+}
+.countdown.tick { animation: tickPop .5s ease-out; }
+
+.stars { font-size: 56px; letter-spacing: 8px; margin-top: 6px; }
+.stars span { display: inline-block; animation: pop .5s ease-out both; }
+.stars .off { filter: grayscale(1); opacity: .3; }
+.r-th { margin: 8px 0 2px; font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; }
+.r-en { margin: 0; color: #6b5a48; font-size: clamp(15px, 2.5vw, 19px); }
+
+/* =========================================================
+   โหมดวิดีโอ 16:9 (ขนาดเดียวกับวิดีโอ YouTube 1920×1080)
+   ซ่อนปุ่มทั้งหมด ภาพเต็มกรอบ ข้อความเป็นซับไตเติลบนภาพ
+   ========================================================= */
+body.video { background: #000; padding: 0; height: 100vh; justify-content: center; overflow: hidden; }
+body.video .home, body.video h1, body.video .subtitle, body.video .dots, body.video .controls,
+body.video .sound-row, body.video .note { display: none !important; }
+
+body.video .stage {
+  width: min(100vw, calc(100vh * 16 / 9));
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  container-type: inline-size;   /* ให้ตัวหนังสือย่อ/ขยายตามขนาดกรอบ (หน่วย cqw) */
+}
+body.video .stage svg { border-radius: 0; box-shadow: none; height: 100%; }
+
+/* ซับไตเติล 2 ภาษา ลอยอยู่ด้านล่างของภาพ */
+body.video .caption {
+  position: absolute; left: 4%; right: 4%; bottom: 3%;
+  margin: 0; padding: 1cqw 2cqw;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 1.6cqw;
+  text-align: center;
+}
+/* ฉากสุดท้าย (มีข้อคิด) ข้อความยาว → ย้ายไปไว้บนท้องฟ้า */
+body.video .stage[data-moral="yes"] .caption { top: 3%; bottom: auto; }
+body.video .caption .th { font-size: 2.1cqw; margin: 0 0 .3cqw; }
+body.video .caption .en { font-size: 1.6cqw; }
+body.video .moral { margin-top: .8cqw; padding: .6cqw 1.2cqw; }
+body.video .moral .m-th { font-size: 1.9cqw; }
+body.video .moral .m-en { font-size: 1.5cqw; }
+body.video .start { border-radius: 0; }
+body.video .start button { font-size: 2.4cqw; }
+
+/* คำถามในโหมดวิดีโอ: เต็มกรอบ 16:9 ตัวหนังสือใหญ่ ไม่ต้องกด */
+body.video .quiz {
+  width: min(100vw, calc(100vh * 16 / 9));
+  max-width: none; aspect-ratio: 16 / 9;
+  border-radius: 0; box-shadow: none;
+  container-type: inline-size;
+  padding: 2.5cqw 9cqw;
+  display: flex; flex-direction: column; justify-content: center;
+  background: linear-gradient(#bfe6ff, #fff6e5 55%, #c8eeb0);
+}
+body.video .q-count { font-size: 1.4cqw; }
+body.video .q-th { font-size: 2.8cqw; margin: .6cqw 0 .3cqw; }
+body.video .q-en { font-size: 1.9cqw; margin: 0 0 1.6cqw; }
+body.video .options { gap: 1.1cqw; pointer-events: none; }
+body.video .options button { padding: 1cqw 1.8cqw; border-width: .3cqw; border-radius: 1.6cqw; gap: 1.4cqw; }
+body.video .options .o-label { width: 4.2cqw; height: 4.2cqw; }
+body.video .o-label b { font-size: 1.9cqw; }
+body.video .o-label i { font-size: 1.1cqw; }
+body.video .o-th { font-size: 2.1cqw; }
+body.video .o-en { font-size: 1.6cqw; }
+body.video .feedback { font-size: 2.1cqw; margin-top: 1.4cqw; }
+body.video .why { font-size: 1.7cqw; margin-top: .4cqw; }
+body.video .countdown { top: 3cqw; right: 3cqw; width: 9cqw; height: 9cqw; font-size: 5cqw; }
+body.video .stars { font-size: 7cqw; }
+body.video .r-th { font-size: 2.8cqw; }
+body.video .r-en { font-size: 1.9cqw; }

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องสมุดนิทานอีสป</title>
+<meta name="description" content="นิทานอีสปการ์ตูน 2 ภาษา ไทย-อังกฤษ มีเสียงอ่านและคำถามชวนคิด">
+<!-- เปิดจากไอคอนบนหน้าจอ iPad แล้วเต็มจอเหมือนแอป -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="นิทานอีสป">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+
+<style>
+:root {
+  --bg: #fff6e5;
+  --ink: #3b2a1a;
+  --soft: #6b5a48;
+  --accent: #ff7a59;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, #ffe1d6 0 70px, transparent 71px),
+    radial-gradient(circle at 90% 14%, #d9f1ff 0 90px, transparent 91px),
+    var(--bg);
+  color: var(--ink);
+  font-family: "Mali", sans-serif;
+  padding: 24px 16px 40px;
+  box-sizing: border-box;
+}
+header { text-align: center; max-width: 900px; margin: 0 auto 22px; }
+header .icon { font-size: 54px; line-height: 1; }
+h1 { margin: 6px 0 2px; font-size: clamp(26px, 5vw, 40px); }
+header p { margin: 0; color: var(--soft); font-size: clamp(15px, 2.6vw, 19px); }
+
+/* ชั้นหนังสือ */
+.shelf {
+  max-width: 900px; margin: 0 auto;
+  display: grid; gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.book {
+  display: flex; flex-direction: column;
+  background: #fff; border-radius: 22px; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,.1);
+  color: inherit; text-decoration: none;
+  transition: transform .2s, box-shadow .2s;
+}
+a.book:hover, a.book:focus-visible { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 10px 24px rgba(0,0,0,.15); }
+
+/* ปกหนังสือ */
+.cover {
+  aspect-ratio: 4 / 3;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px; letter-spacing: 4px;
+  position: relative;
+}
+.cover::after {               /* เนินหญ้าด้านล่างปก */
+  content: ""; position: absolute; left: -10%; right: -10%; bottom: -30%;
+  height: 50%; border-radius: 50%; background: rgba(255,255,255,.45);
+}
+.cover span { position: relative; z-index: 1; filter: drop-shadow(0 4px 4px rgba(0,0,0,.12)); }
+
+.info { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.info .th { font-weight: 700; font-size: 19px; }
+.info .en { color: var(--soft); font-size: 15px; }
+.badge {
+  margin-top: 10px; align-self: flex-start;
+  font-size: 14px; border-radius: 999px; padding: 4px 12px;
+  background: var(--accent); color: #fff;
+}
+
+/* เรื่องที่ยังไม่เสร็จ */
+.book.soon { opacity: .6; }
+.book.soon .cover { filter: grayscale(.5); }
+.book.soon .badge { background: #ead8c3; color: var(--ink); }
+
+footer { text-align: center; color: var(--soft); margin-top: 28px; font-size: 15px; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="icon">📚</div>
+    <h1>ห้องสมุดนิทานอีสป</h1>
+    <p>Aesop's Fables Library · นิทานการ์ตูน 2 ภาษา ไทย–English</p>
+  </header>
+
+  <main class="shelf" id="shelf"></main>
+
+  <footer>🔊 มีเสียงอ่าน · ❓ มีคำถามชวนคิด · 📺 อัดเป็นวิดีโอได้<br>นิทานเรื่องใหม่จะมาเรื่อยๆ นะ · More stories coming soon!</footer>
+
+<script>
+// =========================================================
+// ⭐ รายชื่อนิทานในห้องสมุด ⭐
+// เพิ่มเรื่องใหม่: ใส่อีก 1 บรรทัด แล้วบอก file ของเรื่องนั้น
+// ถ้ายังไม่มี file → ขึ้นเป็น "เร็วๆ นี้"
+// =========================================================
+const books = [
+  { th: 'เด็กเลี้ยงแกะกับหมาป่า', en: 'The Boy Who Cried Wolf',
+    cover: '🐑🐺', color: '#bfe6ff', file: 'stories/boy-who-cried-wolf.html' },
+  { th: 'กระต่ายกับเต่า',          en: 'The Tortoise and the Hare',
+    cover: '🐇🐢', color: '#c8eeb0' },
+  { th: 'ราชสีห์กับหนู',           en: 'The Lion and the Mouse',
+    cover: '🦁🐭', color: '#ffe1a8' },
+  { th: 'มดกับตั๊กแตน',            en: 'The Ant and the Grasshopper',
+    cover: '🐜🦗', color: '#ffd6e0' }
+];
+
+const shelf = document.getElementById('shelf');
+books.forEach(b => {
+  const ready = Boolean(b.file);
+  const card = document.createElement(ready ? 'a' : 'div');
+  card.className = 'book' + (ready ? '' : ' soon');
+  if (ready) card.href = b.file;
+  card.innerHTML = `
+    <div class="cover"><span></span></div>
+    <div class="info">
+      <span class="th"></span>
+      <span class="en"></span>
+      <span class="badge"></span>
+    </div>`;
+  card.querySelector('.cover').style.background = b.color;
+  card.querySelector('.cover span').textContent = b.cover;
+  card.querySelector('.th').textContent = b.th;
+  card.querySelector('.en').textContent = b.en;
+  card.querySelector('.badge').textContent = ready ? '▶ อ่านเลย · Read' : '⏳ เร็วๆ นี้ · Coming soon';
+  shelf.appendChild(card);
+});
+</script>
+</body>
+</html>
