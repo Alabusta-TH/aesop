@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สิงโตกับเสือโคร่ง</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+<!-- การตกแต่งที่ทุกเรื่องใช้ร่วมกัน -->
+<link rel="stylesheet" href="../common/story.css">
+
+<style>
+/* =========================================================
+   การขยับของตัวละคร "เฉพาะเรื่องนี้"
+   ป้ายบนเวที: data-lion / data-tiger (ทำอะไร), data-lface / data-tface (หน้าตา),
+               data-fight (ฝุ่นตลบตอนสู้กัน), data-vultures (ฝูงแร้ง), data-heat (ไอร้อน)
+   ========================================================= */
+@keyframes lionIn    { from { transform: translateX(-150px); } to { transform: translateX(230px); } }
+@keyframes tigerIn   { from { transform: translateX(950px); }  to { transform: translateX(570px); } }
+@keyframes lionDrink { from { transform: translateX(200px); }  to { transform: translateX(282px); } }
+@keyframes tigerDrink{ from { transform: translateX(600px); }  to { transform: translateX(518px); } }
+@keyframes pant      { from { transform: translateY(0); } to { transform: translateY(3px); } }
+@keyframes roar      { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes brawl     { 0% { transform: rotate(-7deg) scale(1); } 50% { transform: rotate(6deg) scale(1.08); } 100% { transform: rotate(-4deg) scale(.96); } }
+@keyframes burst     { 0%,100% { transform: scale(.6); opacity: .3; } 50% { transform: scale(1.2); opacity: 1; } }
+@keyframes orbit     { 0% { transform: translate(-130px, 0); } 25% { transform: translate(0, -28px); }
+                       50% { transform: translate(130px, 0); } 75% { transform: translate(0, 28px); } 100% { transform: translate(-130px, 0); } }
+@keyframes flap      { from { transform: scaleY(1); } to { transform: scaleY(-.4); } }
+@keyframes flyAway   { from { transform: translate(0, 0); } to { transform: translate(520px, -320px); } }
+@keyframes heatRise  { 0% { transform: translateY(0); opacity: 0; } 40% { opacity: .7; } 100% { transform: translateY(-34px); opacity: 0; } }
+
+/* ของที่ขยับตลอดเวลา */
+.rays { animation: spin 16s linear infinite; transform-box: fill-box; transform-origin: center; }
+.heat path { animation: heatRise 2.6s ease-out infinite; }
+[data-heat="no"] .heat { display: none; }
+
+/* จุดหมุน */
+.l-leg-a, .l-leg-b, .t-leg-a, .t-leg-b { transform-box: fill-box; transform-origin: top center; }
+.l-head, .t-head { transform-box: fill-box; transform-origin: 15% 85%; transition: transform .8s ease-in-out; }
+.wing { transform-box: fill-box; transform-origin: 80% 100%; }
+.dust-spin, .star { transform-box: fill-box; transform-origin: center; }
+
+/* ---------- สิงโต (ซ้าย หันขวา) ---------- */
+.lion                           { transform: translateX(230px); }
+[data-lion="none"]  .lion,
+[data-lion="fight"] .lion       { display: none; }
+[data-lion="tired"] .lion,
+[data-lion="lookup"] .lion      { transform: translateX(170px); }
+[data-lion="talk"]  .lion       { transform: translateX(200px); }
+[data-lion="drink"] .lion       { transform: translateX(282px); }
+.play[data-lion="walkin"] .lion { animation: lionIn 4s ease-out forwards; }
+.play[data-lion="drink"]  .lion { animation: lionDrink 2s ease-in-out forwards; }
+
+/* ---------- เสือโคร่ง (ขวา หันซ้าย) ---------- */
+.tiger                           { transform: translateX(570px); }
+[data-tiger="none"]  .tiger,
+[data-tiger="fight"] .tiger      { display: none; }
+[data-tiger="tired"] .tiger,
+[data-tiger="lookup"] .tiger     { transform: translateX(630px); }
+[data-tiger="listen"] .tiger     { transform: translateX(600px); }
+[data-tiger="drink"]  .tiger     { transform: translateX(518px); }
+.play[data-tiger="walkin"] .tiger { animation: tigerIn 4s ease-out forwards; }
+.play[data-tiger="drink"]  .tiger { animation: tigerDrink 2s ease-in-out forwards; }
+
+/* เดิน: ขาแกว่ง */
+.play[data-lion="walkin"] .l-leg-a, .play[data-lion="drink"] .l-leg-a   { animation: swing .4s ease-in-out 8 alternate; }
+.play[data-lion="walkin"] .l-leg-b, .play[data-lion="drink"] .l-leg-b   { animation: swing .4s ease-in-out 8 alternate-reverse; }
+.play[data-tiger="walkin"] .t-leg-a, .play[data-tiger="drink"] .t-leg-a { animation: swing .4s ease-in-out 8 alternate; }
+.play[data-tiger="walkin"] .t-leg-b, .play[data-tiger="drink"] .t-leg-b { animation: swing .4s ease-in-out 8 alternate-reverse; }
+
+/* โกรธ: ตัวสั่นคำราม / เหนื่อย: หอบ */
+.play[data-lface="angry"] .lion-body,
+.play[data-tface="angry"] .tiger-body { animation: roar .18s linear 10; }
+[data-lface="tired"] .lion-body, [data-lface="scared"] .lion-body,
+[data-tface="tired"] .tiger-body, [data-tface="scared"] .tiger-body { animation: pant .5s ease-in-out infinite alternate; }
+
+/* ก้มหัวลงดื่มน้ำ */
+[data-lion="drink"]  .l-head { transform: rotate(26deg); }
+[data-tiger="drink"] .t-head { transform: rotate(26deg); }
+
+/* หน้าตา: โชว์เฉพาะหน้าที่ป้ายบอก */
+.lf, .tf { display: none; }
+[data-lface="calm"] .lf-calm, [data-lface="angry"] .lf-angry, [data-lface="tired"] .lf-tired,
+[data-lface="scared"] .lf-scared, [data-lface="happy"] .lf-happy, [data-lface="drink"] .lf-drink,
+[data-tface="calm"] .tf-calm, [data-tface="angry"] .tf-angry, [data-tface="tired"] .tf-tired,
+[data-tface="scared"] .tf-scared, [data-tface="happy"] .tf-happy, [data-tface="drink"] .tf-drink { display: inline; }
+
+/* ---------- ฝุ่นตลบตอนต่อสู้ ---------- */
+.dust { display: none; }
+[data-fight="yes"] .dust { display: inline; }
+.play[data-fight="yes"] .dust-spin { animation: brawl .35s ease-in-out infinite alternate; }
+.star { animation: burst .7s ease-in-out infinite; }
+
+/* ---------- ฝูงแร้ง ---------- */
+.vultures { display: none; }
+[data-vultures="circle"] .vultures, [data-vultures="leave"] .vultures { display: inline; }
+.fly  { animation: orbit 7s linear infinite; }
+.wing { animation: flap .35s ease-in-out infinite alternate; }
+.play[data-vultures="leave"] .v-away { animation: flyAway 3.5s ease-in 1s forwards; }
+
+/* โหมดวิดีโอ ฉากสุดท้าย: ข้อความย้ายขึ้นบน จึงซ่อนลูกโป่งคำพูดไม่ให้ทับกัน */
+body.video .stage[data-moral="yes"] #bubble-pos { display: none; }
+</style>
+</head>
+
+<body>
+  <a class="home" href="../index.html">🏠 ห้องสมุด · Library</a>
+  <h1>สิงโตกับเสือโคร่ง</h1>
+  <p class="subtitle" id="counter">The Lion and the Tiger</p>
+
+  <div class="stage play" id="stage">
+    <!-- =========================================================
+         ภาพการ์ตูน (SVG): ทุ่งหญ้าแห้งแล้งหน้าแล้ง มีหนองน้ำเล็กๆ ตรงกลาง
+         ========================================================= -->
+    <svg viewBox="0 0 800 450" role="img" aria-label="ฉากนิทานสิงโตกับเสือโคร่งที่หนองน้ำหน้าแล้ง">
+      <defs>
+        <!-- ท้องฟ้าร้อนๆ สีส้มเหลือง -->
+        <linearGradient id="hot-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc56b"/>
+          <stop offset="1" stop-color="#fff0c9"/>
+        </linearGradient>
+        <!-- แม่แบบกอหญ้าแห้ง -->
+        <g id="dry-grass" stroke="#c9a03a" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M0 0 q-4 -10 -10 -14"/><path d="M0 0 q0 -12 2 -18"/><path d="M0 0 q5 -9 11 -12"/>
+        </g>
+      </defs>
+
+      <!-- ท้องฟ้า -->
+      <rect y="-50" width="800" height="600" fill="url(#hot-sky)"/>
+
+      <!-- พระอาทิตย์ร้อนจัด (มีเหงื่อด้วย) -->
+      <g transform="translate(640 90)">
+        <g class="rays" stroke="#ff9f1c" stroke-width="7" stroke-linecap="round">
+          <line x1="0" y1="-70" x2="0" y2="-56"/><line x1="0" y1="56" x2="0" y2="70"/>
+          <line x1="-70" y1="0" x2="-56" y2="0"/><line x1="56" y1="0" x2="70" y2="0"/>
+          <line x1="-50" y1="-50" x2="-40" y2="-40"/><line x1="40" y1="40" x2="50" y2="50"/>
+          <line x1="-50" y1="50" x2="-40" y2="40"/><line x1="40" y1="-40" x2="50" y2="-50"/>
+        </g>
+        <circle r="44" fill="#ffb627"/>
+        <circle r="36" fill="#ffd23f"/>
+        <path d="M-18 -6 q5 -5 10 0 M8 -6 q5 -5 10 0" stroke="#7a4b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M-10 10 q10 6 20 0" stroke="#7a4b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M30 -24 q-5 8 0 11 q5 -3 0 -11z" fill="#7ec8ff"/>
+      </g>
+
+      <!-- เนินเขาแห้งด้านหลัง -->
+      <path d="M0 270 Q180 220 380 262 T800 250 V520 H0Z" fill="#e9c27a"/>
+      <!-- พื้นดินแห้ง -->
+      <path d="M0 330 Q260 305 520 325 T800 318 V520 H0Z" fill="#d9a55b"/>
+      <!-- รอยดินแตกระแหง -->
+      <g stroke="#a8743f" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M40 440 l22 -10 l16 6 l20 -12"/>
+        <path d="M150 360 l18 8 l10 -8 l16 10"/>
+        <path d="M560 440 l20 -12 l18 8 l22 -6"/>
+        <path d="M640 365 l16 10 l14 -6 l18 8"/>
+        <path d="M250 445 l14 -8 l20 4"/>
+      </g>
+
+      <!-- ต้นไม้แห้ง ไม่มีใบ -->
+      <g stroke="#7a5230" stroke-linecap="round" fill="none">
+        <path d="M735 340 V250" stroke-width="12"/>
+        <path d="M735 290 l-30 -26 M735 272 l26 -28 M712 270 l-8 -18 M760 250 l12 -14" stroke-width="6"/>
+      </g>
+
+      <!-- กอหญ้าแห้ง -->
+      <use href="#dry-grass" x="90"  y="352"/>
+      <use href="#dry-grass" x="300" y="342"/>
+      <use href="#dry-grass" x="520" y="345"/>
+      <use href="#dry-grass" x="680" y="350"/>
+      <use href="#dry-grass" x="200" y="440"/>
+      <use href="#dry-grass" x="600" y="445"/>
+
+      <!-- หนองน้ำเล็กๆ ที่เหลืออยู่ -->
+      <ellipse cx="400" cy="403" rx="102" ry="24" fill="#a8743f"/>
+      <ellipse cx="400" cy="402" rx="82" ry="17" fill="#5fb8e8"/>
+      <ellipse cx="378" cy="398" rx="24" ry="4" fill="#fff" opacity=".6"/>
+
+      <!-- ไอร้อนลอยขึ้นจากพื้น -->
+      <g class="heat" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M120 330 q6 -8 0 -16 q-6 -8 0 -16"/>
+        <path d="M480 318 q6 -8 0 -16 q-6 -8 0 -16" style="animation-delay:-.9s"/>
+        <path d="M690 330 q6 -8 0 -16 q-6 -8 0 -16" style="animation-delay:-1.7s"/>
+        <path d="M290 325 q6 -8 0 -16 q-6 -8 0 -16" style="animation-delay:-2.2s"/>
+      </g>
+
+      <!-- ===== สิงโต (หันหน้าไปทางขวา) ===== -->
+      <g transform="translate(0 405)">
+        <g class="lion">
+          <g class="lion-body">
+            <!-- หาง -->
+            <path d="M-48 -50 q-30 -8 -34 -40" stroke="#e0a43a" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="-82" cy="-92" r="8" fill="#a0522d"/>
+            <!-- ขาฝั่งไกล -->
+            <g class="l-leg-b"><rect x="-40" y="-36" width="14" height="36" rx="6" fill="#dca043"/></g>
+            <g class="l-leg-a"><rect x="24" y="-36" width="14" height="36" rx="6" fill="#dca043"/></g>
+            <!-- ลำตัว -->
+            <ellipse cx="0" cy="-52" rx="52" ry="26" fill="#f2bd55"/>
+            <ellipse cx="4" cy="-40" rx="32" ry="11" fill="#fde3a7"/>
+            <!-- ขาฝั่งใกล้ -->
+            <g class="l-leg-a"><rect x="-28" y="-34" width="15" height="34" rx="6" fill="#f2bd55"/><ellipse cx="-20" cy="-2" rx="10" ry="5" fill="#e6a640"/></g>
+            <g class="l-leg-b"><rect x="34" y="-34" width="15" height="34" rx="6" fill="#f2bd55"/><ellipse cx="42" cy="-2" rx="10" ry="5" fill="#e6a640"/></g>
+            <!-- หัว + แผงคอ (ก้มลงได้ตอนดื่มน้ำ) -->
+            <g class="l-head">
+              <g fill="#c86a2a">
+                <circle cx="46" cy="-78" r="32"/>
+                <circle cx="76" cy="-78" r="13"/><circle cx="70" cy="-100" r="13"/><circle cx="52" cy="-110" r="13"/>
+                <circle cx="30" cy="-106" r="13"/><circle cx="17" cy="-88" r="13"/><circle cx="17" cy="-66" r="13"/>
+                <circle cx="28" cy="-48" r="13"/><circle cx="48" cy="-44" r="13"/><circle cx="68" cy="-54" r="13"/>
+              </g>
+              <circle cx="38" cy="-97" r="7" fill="#f2bd55"/><circle cx="38" cy="-97" r="3.5" fill="#e89a7a"/>
+              <circle cx="62" cy="-99" r="7" fill="#f2bd55"/><circle cx="62" cy="-99" r="3.5" fill="#e89a7a"/>
+              <circle cx="52" cy="-76" r="24" fill="#f2bd55"/>
+              <ellipse cx="66" cy="-66" rx="13" ry="10" fill="#fde3a7"/>
+              <path d="M70 -76 h9 l-4.5 6 z" fill="#7a3e1e"/>
+              <circle cx="48" cy="-66" r="4.5" fill="#ff9f8a" opacity=".6"/>
+              <!-- หน้าตา 6 แบบ -->
+              <g class="lf lf-calm">
+                <circle cx="60" cy="-82" r="3.6" fill="#2b1d12"/><circle cx="61" cy="-83" r="1.2" fill="#fff"/>
+                <path d="M66 -61 q4 3 8 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="lf lf-angry">
+                <circle cx="60" cy="-81" r="3.6" fill="#2b1d12"/>
+                <path d="M52 -90 L66 -85" stroke="#2b1d12" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M60 -63 q8 9 17 0 z" fill="#7a1f1f"/>
+                <path d="M62 -63 l2 4 l2 -4 z M71 -63 l2 4 l2 -4 z" fill="#fff"/>
+              </g>
+              <g class="lf lf-tired">
+                <path d="M56 -81 h9" stroke="#2b1d12" stroke-width="3" stroke-linecap="round"/>
+                <path d="M63 -62 q6 4 12 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="71" cy="-57" rx="4" ry="6" fill="#ff7f9f"/>
+                <path d="M30 -112 q-5 8 0 11 q5 -3 0 -11z" fill="#7ec8ff"/>
+              </g>
+              <g class="lf lf-scared">
+                <circle cx="60" cy="-82" r="5" fill="#fff" stroke="#2b1d12" stroke-width="1.5"/>
+                <circle cx="61" cy="-85" r="2" fill="#2b1d12"/>
+                <path d="M53 -92 L64 -94" stroke="#2b1d12" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="69" cy="-61" rx="3" ry="4" fill="#7a1f1f"/>
+              </g>
+              <g class="lf lf-happy">
+                <path d="M56 -81 q4 -5 8 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <path d="M62 -62 q6 6 12 0" stroke="#2b1d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="lf lf-drink">
+                <path d="M56 -80 q4 4 8 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <ellipse cx="75" cy="-55" rx="3" ry="5" fill="#ff7f9f"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===== เสือโคร่ง (วาดหันขวาเหมือนสิงโต แล้วกลับด้านให้หันซ้าย) ===== -->
+      <g transform="translate(0 405)">
+        <g class="tiger">
+          <g transform="scale(-1 1)">
+            <g class="tiger-body">
+              <!-- หางลายปล้อง -->
+              <path d="M-48 -52 q-32 -6 -38 -38" stroke="#f28c28" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M-62 -54 l2 -8 M-76 -62 l6 -6 M-84 -78 l8 -2" stroke="#2b1d12" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="-86" cy="-92" r="5" fill="#2b1d12"/>
+              <!-- ขาฝั่งไกล -->
+              <g class="t-leg-b"><rect x="-40" y="-36" width="14" height="36" rx="6" fill="#dc7a1f"/></g>
+              <g class="t-leg-a"><rect x="24" y="-36" width="14" height="36" rx="6" fill="#dc7a1f"/></g>
+              <!-- ลำตัว + ลาย -->
+              <ellipse cx="0" cy="-52" rx="52" ry="25" fill="#f28c28"/>
+              <ellipse cx="6" cy="-39" rx="30" ry="11" fill="#fff3e0"/>
+              <g stroke="#2b1d12" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M-34 -74 q5 12 -2 22"/><path d="M-18 -77 q5 13 -1 24"/>
+                <path d="M-2 -77 q5 13 -1 22"/><path d="M14 -75 q5 12 -1 20"/>
+              </g>
+              <!-- ขาฝั่งใกล้ -->
+              <g class="t-leg-a"><rect x="-28" y="-34" width="15" height="34" rx="6" fill="#f28c28"/><path d="M-26 -20 h11" stroke="#2b1d12" stroke-width="3"/><ellipse cx="-20" cy="-2" rx="10" ry="5" fill="#fff3e0"/></g>
+              <g class="t-leg-b"><rect x="34" y="-34" width="15" height="34" rx="6" fill="#f28c28"/><path d="M36 -20 h11" stroke="#2b1d12" stroke-width="3"/><ellipse cx="42" cy="-2" rx="10" ry="5" fill="#fff3e0"/></g>
+              <!-- หัว (ก้มลงได้ตอนดื่มน้ำ) -->
+              <g class="t-head">
+                <circle cx="38" cy="-95" r="7" fill="#f28c28"/><circle cx="38" cy="-95" r="3.5" fill="#fff"/>
+                <circle cx="62" cy="-97" r="7" fill="#f28c28"/><circle cx="62" cy="-97" r="3.5" fill="#fff"/>
+                <circle cx="52" cy="-74" r="25" fill="#f28c28"/>
+                <ellipse cx="38" cy="-62" rx="13" ry="9" fill="#fff3e0"/>
+                <ellipse cx="66" cy="-65" rx="13" ry="10" fill="#fff3e0"/>
+                <g stroke="#2b1d12" stroke-width="3" stroke-linecap="round">
+                  <path d="M46 -98 v8"/><path d="M53 -99 v9"/><path d="M60 -98 v8"/>
+                  <path d="M29 -80 h7"/><path d="M28 -72 h7"/>
+                </g>
+                <path d="M70 -75 h9 l-4.5 6 z" fill="#8a3b2e"/>
+                <!-- หน้าตา 6 แบบ -->
+                <g class="tf tf-calm">
+                  <circle cx="60" cy="-81" r="3.6" fill="#2b1d12"/><circle cx="61" cy="-82" r="1.2" fill="#fff"/>
+                  <path d="M66 -60 q4 3 8 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+                <g class="tf tf-angry">
+                  <circle cx="60" cy="-80" r="3.6" fill="#2b1d12"/>
+                  <path d="M52 -89 L66 -84" stroke="#2b1d12" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M60 -62 q8 9 17 0 z" fill="#7a1f1f"/>
+                  <path d="M62 -62 l2 4 l2 -4 z M71 -62 l2 4 l2 -4 z" fill="#fff"/>
+                </g>
+                <g class="tf tf-tired">
+                  <path d="M56 -80 h9" stroke="#2b1d12" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M63 -61 q6 4 12 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="71" cy="-56" rx="4" ry="6" fill="#ff7f9f"/>
+                  <path d="M28 -108 q-5 8 0 11 q5 -3 0 -11z" fill="#7ec8ff"/>
+                </g>
+                <g class="tf tf-scared">
+                  <circle cx="60" cy="-81" r="5" fill="#fff" stroke="#2b1d12" stroke-width="1.5"/>
+                  <circle cx="61" cy="-84" r="2" fill="#2b1d12"/>
+                  <path d="M53 -91 L64 -93" stroke="#2b1d12" stroke-width="2" stroke-linecap="round"/>
+                  <ellipse cx="69" cy="-60" rx="3" ry="4" fill="#7a1f1f"/>
+                </g>
+                <g class="tf tf-happy">
+                  <path d="M56 -80 q4 -5 8 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <path d="M62 -61 q6 6 12 0" stroke="#2b1d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                </g>
+                <g class="tf tf-drink">
+                  <path d="M56 -79 q4 4 8 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="75" cy="-54" rx="3" ry="5" fill="#ff7f9f"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===== ฝุ่นตลบตอนต่อสู้ (มีหาง อุ้งเท้า ดาว โผล่ออกมา) ===== -->
+      <g class="dust" transform="translate(400 345)">
+        <g class="dust-spin">
+          <path d="M-88 -26 q-26 -12 -30 -40" stroke="#e0a43a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="-118" cy="-68" r="8" fill="#a0522d"/>
+          <path d="M88 -20 q30 -6 36 -36" stroke="#f28c28" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M104 -24 l2 -8 M116 -36 l7 -5" stroke="#2b1d12" stroke-width="4" stroke-linecap="round"/>
+          <g fill="#f0dcb0" stroke="#d1b27a" stroke-width="3">
+            <circle cx="-60" cy="0" r="42"/><circle cx="60" cy="0" r="42"/>
+            <circle cx="0" cy="-26" r="52"/><circle cx="-30" cy="28" r="36"/>
+            <circle cx="30" cy="28" r="36"/><circle cx="0" cy="18" r="46"/>
+          </g>
+          <ellipse cx="-18" cy="-84" rx="13" ry="10" fill="#f2bd55"/>
+          <ellipse cx="22" cy="-80" rx="13" ry="10" fill="#f28c28"/>
+          <path d="M18 -86 v8 M25 -86 v8" stroke="#2b1d12" stroke-width="2.5"/>
+        </g>
+        <g class="star" fill="#ffd23f" stroke="#ff9f1c" stroke-width="2">
+          <path d="M-96 -70 l6 12 l13 2 l-10 9 l3 13 l-12 -7 l-12 7 l3 -13 l-10 -9 l13 -2 z"/>
+        </g>
+        <g class="star" fill="#ffd23f" stroke="#ff9f1c" stroke-width="2" style="animation-delay:-.35s">
+          <path d="M92 -76 l6 12 l13 2 l-10 9 l3 13 l-12 -7 l-12 7 l3 -13 l-10 -9 l13 -2 z"/>
+        </g>
+        <text class="star" x="-6" y="-104" text-anchor="middle" font-size="30" font-weight="700" fill="#e0533d"
+              stroke="#fff" stroke-width="5" paint-order="stroke" style="animation-delay:-.2s">ตูม! POW!</text>
+      </g>
+
+      <!-- ===== ฝูงแร้ง 3 ตัว บินวนอยู่บนฟ้า ===== -->
+      <g class="vultures">
+        <g class="v-away">
+          <g transform="translate(400 105)"><g class="fly"><use href="#vulture"/></g></g>
+          <g transform="translate(330 150)"><g class="fly" style="animation-delay:-2.4s"><use href="#vulture" transform="scale(.8)"/></g></g>
+          <g transform="translate(470 70)"><g class="fly" style="animation-delay:-4.8s"><use href="#vulture" transform="scale(.7)"/></g></g>
+        </g>
+      </g>
+      <defs>
+        <!-- แม่แบบแร้ง 1 ตัว (ปีกกระพือได้) -->
+        <g id="vulture">
+          <g class="wing"><path d="M-6 -2 q-14 -26 -36 -14 q16 4 36 16 z" fill="#3a2d27"/></g>
+          <ellipse cx="0" cy="0" rx="17" ry="9" fill="#4a3b33"/>
+          <path d="M-16 0 l-12 5 l12 3 z" fill="#3a2d27"/>
+          <circle cx="15" cy="-4" r="6" fill="#f2efe9"/>
+          <circle cx="23" cy="-9" r="6" fill="#e8a3a3"/>
+          <path d="M28 -10 q5 1 4 5 l-4 -1 z" fill="#f2c14e"/>
+          <circle cx="24" cy="-10" r="1.4" fill="#2b1d12"/>
+        </g>
+      </defs>
+
+      <!-- ===== ลูกโป่งคำพูด (ย้ายไปหาคนพูดเอง ด้วย onScene ด้านล่าง) ===== -->
+      <g id="bubble-pos" transform="translate(400 0)">
+        <g class="bubble">
+          <rect x="-175" y="120" width="350" height="98" rx="32" fill="#fff" stroke="#3b2a1a" stroke-width="3"/>
+          <g class="tail-say">
+            <path id="tail-say-path" d="M-60 214 L-90 250 L-26 214" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+          <g class="tail-think" fill="#fff" stroke="#3b2a1a" stroke-width="3">
+            <circle id="think-1" cx="-70" cy="234" r="9"/>
+            <circle id="think-2" cx="-90" cy="250" r="5"/>
+          </g>
+          <text id="bubble-th" x="0" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#3b2a1a"></text>
+          <text id="bubble-en" x="0" y="196" text-anchor="middle" font-size="18" fill="#6b5a48"></text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+<script>
+// =========================================================
+// ⭐ ข้อมูลนิทานเรื่องนี้ — แก้เรื่อง/คำถามได้ที่นี่ที่เดียว ⭐
+//
+// defaults = ค่าเริ่มต้นของป้ายบนเวที
+//   lion:     none | walkin เดินมา | stand ยืน | tired เหนื่อย | lookup มองฟ้า | talk พูด | drink ดื่มน้ำ | fight (ซ่อน ตอนอยู่ในฝุ่น)
+//   tiger:    none | walkin | stand | tired | lookup | listen ฟัง | drink | fight
+//   lface / tface: หน้าสิงโต / หน้าเสือ  calm | angry | tired | scared | happy | drink
+//   fight:    yes | no  (ฝุ่นตลบ)
+//   vultures: none | circle บินวน | leave บินจากไป
+//   heat:     yes | no  (ไอร้อน)
+// bubble = { type, x: กลางลูกโป่ง, tip: ปลายหางชี้หัวคนพูด, tipY }
+// sfx    = growl คำราม | brawl ต่อสู้ | caw แร้งร้อง | slurp ดื่มน้ำ | chime
+// =========================================================
+const STORY = {
+  titleEn: 'The Lion and the Tiger',
+  videoViewBox: '0 45 800 450',
+
+  defaults: { lion: 'stand', lface: 'calm', tiger: 'stand', tface: 'calm', fight: 'no', vultures: 'none', heat: 'yes' },
+
+  scenes: [
+    { // ฉาก 1
+      th: 'ในฤดูแล้งปีหนึ่ง แดดร้อนเปรี้ยง ลำธารแห้งขอดไปหมด เหลือเพียงหนองน้ำเล็กๆ แห่งเดียวกลางทุ่งหญ้า',
+      en: 'One dry season, the sun blazed down. Every stream had dried up, leaving just one small pond in the grassland.',
+      lion: 'none', tiger: 'none', sfx: 'chime'
+    },
+    { // ฉาก 2
+      th: 'สิงโตกับเสือโคร่งต่างก็หิวน้ำมาก และเดินมาถึงหนองน้ำแห่งนั้นพร้อมกันพอดี',
+      en: 'A very thirsty lion and a very thirsty tiger arrived at the pond at the very same moment.',
+      lion: 'walkin', lface: 'tired', tiger: 'walkin', tface: 'tired'
+    },
+    { // ฉาก 3
+      th: 'สิงโตคำรามขึ้นว่า “ข้าพบหนองน้ำนี้ก่อน ดังนั้นน้ำทั้งหมดต้องเป็นของข้า!”',
+      en: 'The lion roared, “I found this pond first, so all the water must be mine!”',
+      lface: 'angry', tface: 'calm', sfx: 'growl',
+      bubble: { type: 'say', x: 330, tip: 290, tipY: 276, th: 'ข้าพบก่อน! น้ำต้องเป็นของข้า!', en: 'I found it first! It\'s mine!' }
+    },
+    { // ฉาก 4
+      th: 'เสือโคร่งไม่เห็นด้วย จึงตอบกลับไปว่า “ที่จริงแล้ว ข้าต่างหากที่พบหนองน้ำนี้ก่อน น้ำทั้งหมดจึงต้องเป็นของข้า!”',
+      en: 'The tiger did not agree. “Actually, I found this pond first, so all the water must be mine!”',
+      lface: 'angry', tface: 'angry', sfx: 'growl',
+      bubble: { type: 'say', x: 470, tip: 510, tipY: 276, th: 'ไม่ใช่! ข้าต่างหากที่พบก่อน!', en: 'No! I found it first!' }
+    },
+    { // ฉาก 5
+      th: 'เมื่อตกลงกันไม่ได้ ทั้งคู่ก็เริ่มต่อสู้กัน ยิ่งสู้ก็ยิ่งรุนแรงขึ้นเรื่อยๆ ภายใต้แสงแดดที่ร้อนระอุ',
+      en: 'Since they could not agree, they began to fight, harder and harder under the scorching sun.',
+      lion: 'fight', tiger: 'fight', fight: 'yes', sfx: 'brawl'
+    },
+    { // ฉาก 6
+      th: 'พวกมันสู้กันจนเหนื่อยหอบ หมดแรงไปทั้งคู่',
+      en: 'They fought until they were both panting and completely worn out.',
+      lion: 'tired', lface: 'tired', tiger: 'tired', tface: 'tired'
+    },
+    { // ฉาก 7
+      th: 'ในขณะนั้นเอง ก็มีฝูงแร้งบินวนเวียนอยู่เหนือหนองน้ำ รอดูว่าใครจะล้มลงก่อน',
+      en: 'Just then, a flock of vultures began circling above the pond, waiting to see who would fall first.',
+      lion: 'lookup', lface: 'scared', tiger: 'lookup', tface: 'scared', vultures: 'circle', sfx: 'caw'
+    },
+    { // ฉาก 8
+      th: 'สิงโตจึงพูดกับเสือโคร่งว่า “เรามาแบ่งน้ำกินกันดีกว่า ข้าไม่อยากสู้กับเจ้าจนฝ่ายใดฝ่ายหนึ่งตาย แล้วกลายเป็นอาหารของฝูงแร้งที่หิวโหยเหล่านั้น”',
+      en: 'So the lion said to the tiger, “Let\'s share the water instead. I don\'t want to fight until one of us dies and becomes food for those hungry vultures.”',
+      lion: 'talk', lface: 'calm', tiger: 'listen', tface: 'calm', vultures: 'circle',
+      bubble: { type: 'say', x: 330, tip: 260, tipY: 276, th: 'เรามาแบ่งน้ำกันดีกว่า', en: 'Let\'s share the water.' }
+    },
+    { // ฉาก 9 (จบ)
+      th: 'เสือโคร่งเห็นด้วย ทั้งคู่จึงก้มลงดื่มน้ำด้วยกันอย่างสงบ ส่วนฝูงแร้งก็ผิดหวัง บินจากไป',
+      en: 'The tiger agreed. They drank the water together peacefully, and the disappointed vultures flew away.',
+      lion: 'drink', lface: 'drink', tiger: 'drink', tface: 'drink', vultures: 'leave', heat: 'no', sfx: 'slurp',
+      moral: { th: 'ข้อคิด: การประนีประนอมต่อกัน เป็นการแก้ปัญหาที่ดีที่สุด',
+               en: 'Moral: Meeting each other halfway is the best way to solve a problem.' }
+    }
+  ],
+
+  // คำถามชวนคิด — right: true คือคำตอบที่ถูก, why = คำอธิบายตอนเฉลย
+  quiz: [
+    {
+      th: 'ทำไมสิงโตกับเสือโคร่งถึงทะเลาะกัน?',
+      en: 'Why did the lion and the tiger fight?',
+      options: [
+        { th: 'เพราะต่างคนต่างอยากได้น้ำทั้งหมดไว้คนเดียว', en: 'Each wanted all the water for himself', right: true },
+        { th: 'เพราะทั้งคู่แย่งอาหารกัน',                 en: 'They were fighting over food' },
+        { th: 'เพราะฝูงแร้งยุให้ทะเลาะกัน',               en: 'The vultures told them to fight' }
+      ],
+      why: { th: 'น้ำเหลืออยู่นิดเดียว แต่ไม่มีใครยอมแบ่ง ต่างก็อยากได้ทั้งหมด',
+             en: 'There was only a little water, but neither would share. Each wanted it all.' }
+    },
+    {
+      th: 'ทำไมสิงโตถึงเปลี่ยนใจ ชวนเสือโคร่งแบ่งน้ำกัน?',
+      en: 'Why did the lion change his mind and offer to share?',
+      options: [
+        { th: 'เพราะเห็นฝูงแร้งรออยู่ ถ้าสู้ต่อจะเสียหายทั้งคู่', en: 'He saw the vultures and knew fighting would hurt them both', right: true },
+        { th: 'เพราะสิงโตหายหิวน้ำแล้ว',                    en: 'He was not thirsty anymore' },
+        { th: 'เพราะฝนตกลงมาพอดี',                          en: 'It suddenly started to rain' }
+      ],
+      why: { th: 'สิงโตรู้ว่าถ้าสู้กันต่อไป อาจมีคนตาย แล้วกลายเป็นอาหารของฝูงแร้ง',
+             en: 'The lion realized that if they kept fighting, one of them could die and become food for the vultures.' }
+    },
+    {
+      th: 'ถ้าหนูกับเพื่อนอยากได้ของเล่นชิ้นเดียวกัน หนูควรทำอย่างไร?',
+      en: 'If you and a friend want the same toy, what should you do?',
+      options: [
+        { th: 'ผลัดกันเล่น หรือเล่นด้วยกัน', en: 'Take turns or play together', right: true },
+        { th: 'แย่งกันจนของเล่นพัง',        en: 'Grab it until the toy breaks' },
+        { th: 'ไม่พูดกับเพื่อนอีกเลย',       en: 'Never talk to your friend again' }
+      ],
+      why: { th: 'การประนีประนอมและแบ่งปันกัน ทำให้ทุกคนได้เล่น และยังเป็นเพื่อนกันต่อไป',
+             en: 'When we meet halfway and share, everyone gets to play, and we stay friends.' }
+    }
+  ],
+
+  // เสียงประกอบเฉพาะเรื่องนี้ (tone มาจากเครื่องเล่นกลาง)
+  sounds: {
+    // ตึงตังๆ เสียงต่อสู้
+    brawl() {
+      for (let k = 0; k < 14; k++) tone(90 + (k * 37) % 160, k * .13, .1, 'square', .07);
+      sounds.growl();
+    },
+    // แร้งร้อง "แคว้ก แคว้ก"
+    caw() {
+      [0, .45, 1.6].forEach(at => {
+        const { o, t } = tone(820, .3 + at, .25, 'sawtooth', .05);
+        o.frequency.exponentialRampToValueAtTime(420, t + .22);
+      });
+    },
+    // จุ๊บๆ เสียงดื่มน้ำ
+    slurp() {
+      [0, .35, .7, 1.05].forEach(at => {
+        const { o, t } = tone(320, .8 + at, .14, 'sine', .14);
+        o.frequency.exponentialRampToValueAtTime(700, t + .12);
+      });
+    }
+  },
+
+  // ทุกครั้งที่เปลี่ยนฉาก: ย้ายลูกโป่งคำพูดไปอยู่เหนือคนพูด และหันหางไปหาหัวคนพูด
+  onScene(s) {
+    const b = s.bubble;
+    if (!b) return;
+    const t  = b.tip - b.x;
+    const ty = b.tipY || 250;
+    let a = t < 0 ? t + 18 : t - 52;
+    a = Math.max(-155, Math.min(121, a));
+    document.getElementById('bubble-pos').setAttribute('transform', `translate(${b.x} 0)`);
+    document.getElementById('tail-say-path').setAttribute('d', `M${a} 214 L${t} ${ty} L${a + 34} 214`);
+    document.getElementById('think-1').setAttribute('cx', t * 0.8);
+    document.getElementById('think-2').setAttribute('cx', t);
+    document.getElementById('think-2').setAttribute('cy', ty - 4);
+  }
+};
+</script>
+<!-- เครื่องเล่นนิทานที่ทุกเรื่องใช้ร่วมกัน -->
+<script src="../common/story-engine.js"></script>
+</body>
+</html>
