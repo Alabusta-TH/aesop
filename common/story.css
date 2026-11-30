@@ -181,6 +181,24 @@ button:disabled { opacity: .35; cursor: default; }
 .r-th { margin: 8px 0 2px; font-size: clamp(20px, 3.4vw, 26px); font-weight: 700; }
 .r-en { margin: 0; color: #6b5a48; font-size: clamp(15px, 2.5vw, 19px); }
 
+/* ---------- หน้า "บทสำหรับทำเสียงภาษาไทย" (?script) ---------- */
+.vs { width: 100%; max-width: 980px; display: flex; flex-direction: column; }
+.vs h1 { text-align: left; }
+.vs .subtitle { text-align: left; }
+.vs h2 { margin: 22px 0 4px; font-size: 21px; }
+.vs-steps { background: #fff; border-radius: 16px; padding: 14px 18px 14px 38px; margin: 6px 0;
+            line-height: 1.7; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.vs-folder { margin: 0 0 8px; color: #9a5b2e; font-size: 15px; }
+.vs table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.vs th, .vs td { padding: 10px 12px; border-bottom: 1px solid #f3e6d6; text-align: left; vertical-align: top; }
+.vs th { background: #ffe1d6; font-size: 15px; }
+.vs .vs-n { color: #9a7b5c; width: 28px; }
+.vs code { background: #fff3c4; border-radius: 6px; padding: 2px 6px; font-size: 14px; white-space: nowrap; }
+.vs .vs-t { font-size: 17px; line-height: 1.5; }
+.vs .vs-copy { padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+.vs .vs-ok { white-space: nowrap; font-size: 14px; }
+
 /* =========================================================
    โหมดวิดีโอ 16:9 (ขนาดเดียวกับวิดีโอ YouTube 1920×1080)
    ซ่อนปุ่มทั้งหมด ภาพเต็มกรอบ ข้อความเป็นซับไตเติลบนภาพ
