@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>มดกับตั๊กแตน</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+<!-- การตกแต่งที่ทุกเรื่องใช้ร่วมกัน -->
+<link rel="stylesheet" href="../common/story.css">
+
+<style>
+/* =========================================================
+   การขยับของตัวละคร "เฉพาะเรื่องนี้"
+   ป้ายบนเวที: data-season (ฤดู), data-hopper (ตั๊กแตนทำอะไร), data-hface (หน้าตั๊กแตน),
+               data-ants (ฝูงมดเดินขนอาหาร), data-leader (มดหัวหน้า)
+   ========================================================= */
+@keyframes saw       { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes sway      { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes shiver    { 0%,100% { transform: translateX(0); } 50% { transform: translateX(2.5px); } }
+@keyframes hopTo     { from { transform: translateX(300px); } to { transform: translateX(560px); } }
+@keyframes noteUp    { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(18px, -46px); opacity: 0; } }
+@keyframes march     { 0% { transform: translateX(0); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(585px); opacity: 0; } }
+@keyframes antBob    { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes snowfall  { from { transform: translate(0, -60px); } to { transform: translate(-30px, 520px); } }
+@keyframes leaffall  { from { transform: translate(0, -40px) rotate(0deg); } to { transform: translate(60px, 470px) rotate(420deg); } }
+
+/* จุดหมุน */
+.bow          { transform-box: fill-box; transform-origin: 0% 100%; }
+.hopper-body  { transform-box: fill-box; transform-origin: 50% 100%; }
+.leaves ellipse { transform-box: fill-box; transform-origin: center; }
+.rays { animation: spin 20s linear infinite; transform-box: fill-box; transform-origin: center; }
+.cloud { animation: drift 45s linear infinite; }
+
+/* ---------- ฤดูกาล: เปลี่ยนสีค่อยๆ จางเข้าออก ---------- */
+.winter-sky, .snow-ground, .snowcap, .door-glow, .autumn-ground { opacity: 0; transition: opacity 1.5s; }
+.sun-g, .flowers, .sunflower-head { transition: opacity 1.5s, transform 1.5s; }
+.crown { fill: #4cb85a; transition: fill 1.5s; }
+[data-season="autumn"] .crown        { fill: #e8913a; }
+[data-season="autumn"] .autumn-ground { opacity: .38; }
+[data-season="autumn"] .sunflower-head { transform: rotate(28deg); }
+[data-season="winter"] .crown        { fill: #f4f8ff; }
+[data-season="winter"] .winter-sky,
+[data-season="winter"] .snow-ground,
+[data-season="winter"] .snowcap,
+[data-season="winter"] .door-glow    { opacity: 1; }
+[data-season="winter"] .sun-g,
+[data-season="winter"] .flowers,
+[data-season="winter"] .sunflower-head { opacity: 0; }
+.sunflower-head { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* หิมะตก / ใบไม้ร่วง */
+.snow, .leaves { display: none; }
+[data-season="winter"] .snow   { display: inline; }
+[data-season="autumn"] .leaves { display: inline; }
+.snow circle    { animation: snowfall 6s linear infinite; }
+.leaves ellipse { animation: leaffall 5s linear infinite; }
+
+/* ---------- ตั๊กแตน ---------- */
+.hopper                       { transform: translateX(230px); }
+[data-hopper="cold"]  .hopper { transform: translateX(300px); }
+[data-hopper="knock"] .hopper { transform: translateX(560px); }
+[data-hopper="thank"] .hopper { transform: translateX(535px); }
+.play[data-hopper="knock"] .hopper { animation: hopTo 2.4s ease-out forwards; }
+
+.play[data-hopper="play"]  .hopper-body,
+.play[data-hopper="thank"] .hopper-body { animation: sway .9s ease-in-out infinite alternate; }
+.play[data-hopper="lazy"]  .hopper-body { animation: sway 2.2s ease-in-out infinite alternate; }
+.play[data-hopper="laugh"] .hopper-body { animation: bounce .2s ease-in-out 12 alternate; }
+[data-hopper="cold"]  .hopper-body,
+[data-hopper="knock"] .hopper-body      { animation: shiver .12s linear infinite; }
+
+/* สีตัวซีดลงตอนหนาว */
+.skin { transition: fill 1.2s; }
+:is([data-hopper="cold"], [data-hopper="knock"]) .skin { fill: #9cc98a; }
+
+/* สีไวโอลิน: เล่นอยู่ / ตอนหนาวไม่มีไวโอลินแล้ว กอดตัวสั่น */
+.play:is([data-hopper="play"], [data-hopper="thank"], [data-hopper="lazy"]) .bow { animation: saw .45s ease-in-out infinite alternate; }
+.arms-cold { display: none; }
+:is([data-hopper="cold"], [data-hopper="knock"]) .arms-cold   { display: inline; }
+:is([data-hopper="cold"], [data-hopper="knock"]) .arms-violin { display: none; }
+.scarf { display: none; }
+[data-hopper="thank"] .scarf { display: inline; }   /* มดให้ผ้าพันคอ */
+
+/* ตัวโน้ตลอยออกจากไวโอลิน */
+.notes { display: none; }
+:is([data-hopper="play"], [data-hopper="laugh"], [data-hopper="lazy"], [data-hopper="thank"]) .notes { display: inline; }
+.notes text { animation: noteUp 2.4s ease-out infinite; }
+
+/* หน้าตั๊กแตน */
+.hf { display: none; }
+[data-hface="happy"] .hf-happy, [data-hface="laugh"] .hf-laugh, [data-hface="sleepy"] .hf-sleepy,
+[data-hface="cold"] .hf-cold, [data-hface="smile"] .hf-smile { display: inline; }
+
+/* ---------- มด ---------- */
+.marchers { display: none; }
+[data-ants="march"] .marchers { display: inline; }
+.marcher { animation: march 9s linear infinite; }
+.marcher use { animation: antBob .25s ease-in-out infinite alternate; }
+
+.leader                        { display: none; transform: translateX(360px); }
+[data-leader="talk"]  .leader,
+[data-leader="door"]  .leader,
+[data-leader="share"] .leader  { display: inline; }
+[data-leader="door"]  .leader  { transform: translateX(652px); }
+[data-leader="share"] .leader  { transform: translateX(624px); }
+.play[data-leader="talk"] .leader-body { animation: bounce .3s ease-in-out 8 alternate; }
+.lead-grain { display: none; }
+[data-leader="share"] .lead-grain { display: inline; }
+
+.helpers, .food { display: none; }
+:is([data-leader="door"], [data-leader="share"]) .helpers,
+:is([data-leader="door"], [data-leader="share"]) .food { display: inline; }
+
+/* โหมดวิดีโอ ฉากสุดท้าย: ข้อความย้ายขึ้นบน จึงซ่อนลูกโป่งคำพูดไม่ให้ทับกัน */
+body.video .stage[data-moral="yes"] #bubble-pos { display: none; }
+</style>
+</head>
+
+<body>
+  <a class="home" href="../index.html">🏠 ห้องสมุด · Library</a>
+  <h1>มดกับตั๊กแตน</h1>
+  <p class="subtitle" id="counter">The Ant and the Grasshopper</p>
+
+  <div class="stage play" id="stage">
+    <!-- =========================================================
+         ภาพการ์ตูน (SVG): ทุ่งหญ้า มีรังมดทางขวา เปลี่ยนได้ 3 ฤดู
+         ========================================================= -->
+    <svg viewBox="0 0 800 450" role="img" aria-label="ฉากนิทานมดกับตั๊กแตน">
+      <defs>
+        <linearGradient id="summer-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#e0f4ff"/>
+        </linearGradient>
+        <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9fb3cc"/><stop offset="1" stop-color="#e8eef6"/>
+        </linearGradient>
+        <g id="cloud-shape" fill="#ffffff">
+          <ellipse cx="0" cy="0" rx="40" ry="22"/><ellipse cx="34" cy="-10" rx="32" ry="24"/><ellipse cx="66" cy="2" rx="34" ry="20"/>
+        </g>
+        <!-- แม่แบบมด (หันขวา): แบบแบกเมล็ดข้าว และแบบตัวเปล่า -->
+        <g id="ant">
+          <g stroke="#5a2a1c" stroke-width="2.4" stroke-linecap="round" fill="none">
+            <path d="M-2 -14 l-8 14 M0 -14 l0 14 M2 -14 l8 14"/>
+            <path d="M8 -24 q-2 -9 -7 -11 M12 -24 q3 -9 8 -10"/>
+          </g>
+          <ellipse cx="-12" cy="-14" rx="9.5" ry="7.5" fill="#b5452f"/>
+          <ellipse cx="0" cy="-15" rx="5.5" ry="4.5" fill="#a03a27"/>
+          <circle cx="10" cy="-18" r="7.5" fill="#b5452f"/>
+          <circle cx="12.5" cy="-20" r="2.6" fill="#fff"/><circle cx="13.2" cy="-20" r="1.3" fill="#222"/>
+          <path d="M11 -14 q3 2 6 0" stroke="#3a160c" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </g>
+        <g id="ant-carry">
+          <use href="#ant"/>
+          <path d="M4 -16 l4 -10" stroke="#5a2a1c" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="6" cy="-31" rx="8" ry="5" fill="#f2c14e" stroke="#d9a520" stroke-width="1.2"/>
+        </g>
+      </defs>
+
+      <!-- ท้องฟ้า: ฤดูร้อน แล้วค่อยๆ เปลี่ยนเป็นฤดูหนาว -->
+      <rect y="-50" width="800" height="600" fill="url(#summer-sky)"/>
+      <rect class="winter-sky" y="-50" width="800" height="600" fill="url(#winter-sky)"/>
+
+      <!-- พระอาทิตย์ (หายไปตอนหน้าหนาว) -->
+      <g class="sun-g" transform="translate(700 80)">
+        <g class="rays" stroke="#ffd23f" stroke-width="6" stroke-linecap="round">
+          <line x1="0" y1="-58" x2="0" y2="-46"/><line x1="0" y1="46" x2="0" y2="58"/>
+          <line x1="-58" y1="0" x2="-46" y2="0"/><line x1="46" y1="0" x2="58" y2="0"/>
+          <line x1="-41" y1="-41" x2="-33" y2="-33"/><line x1="33" y1="33" x2="41" y2="41"/>
+          <line x1="-41" y1="41" x2="-33" y2="33"/><line x1="33" y1="-33" x2="41" y2="-41"/>
+        </g>
+        <circle r="34" fill="#ffd23f"/>
+        <circle cx="-10" cy="-4" r="3.6" fill="#7a4b00"/><circle cx="10" cy="-4" r="3.6" fill="#7a4b00"/>
+        <path d="M-10 9 q10 9 20 0" stroke="#7a4b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="cloud" style="animation-delay:-10s"><use href="#cloud-shape" y="70"/></g>
+      <g class="cloud" style="animation-delay:-30s"><use href="#cloud-shape" y="125" transform="scale(.7)"/></g>
+
+      <!-- เนินด้านหลัง + ทุ่งหญ้าด้านหน้า -->
+      <path d="M0 262 Q200 212 400 252 T800 242 V520 H0Z" fill="#a8e07a"/>
+      <path d="M0 330 Q250 300 500 322 T800 315 V520 H0Z" fill="#7fd15a"/>
+      <!-- สีส้มตอนใบไม้ร่วง และหิมะคลุมพื้นตอนหน้าหนาว -->
+      <g class="autumn-ground" fill="#e0a050">
+        <path d="M0 262 Q200 212 400 252 T800 242 V520 H0Z"/>
+      </g>
+      <g class="snow-ground">
+        <path d="M0 262 Q200 212 400 252 T800 242 V520 H0Z" fill="#e6eef8"/>
+        <path d="M0 330 Q250 300 500 322 T800 315 V520 H0Z" fill="#f6f9fd"/>
+      </g>
+
+      <!-- ต้นไม้ (ใบเขียว → ส้ม → หิมะเกาะ) -->
+      <g transform="translate(70 300)">
+        <rect x="-11" y="-80" width="22" height="84" rx="7" fill="#9a6235"/>
+        <circle class="crown" cx="0" cy="-108" r="48"/>
+        <circle class="crown" cx="-36" cy="-82" r="32"/>
+        <circle class="crown" cx="36" cy="-82" r="32"/>
+      </g>
+
+      <!-- ดอกไม้ (หายไปตอนหน้าหนาว) -->
+      <g class="flowers">
+        <circle cx="40"  cy="440" r="6" fill="#ff8fab"/><circle cx="40"  cy="440" r="2.5" fill="#ffe066"/>
+        <circle cx="330" cy="446" r="6" fill="#b388ff"/><circle cx="330" cy="446" r="2.5" fill="#ffe066"/>
+        <circle cx="470" cy="340" r="5" fill="#ffffff"/><circle cx="470" cy="340" r="2" fill="#ffe066"/>
+        <circle cx="520" cy="444" r="6" fill="#ff8fab"/><circle cx="520" cy="444" r="2.5" fill="#ffe066"/>
+        <circle cx="780" cy="440" r="6" fill="#ffffff"/><circle cx="780" cy="440" r="2.5" fill="#ffe066"/>
+      </g>
+
+      <!-- ดอกทานตะวัน (ฤดูใบไม้ร่วงหัวก้ม หน้าหนาวหายไป) -->
+      <g>
+        <path d="M150 420 V300" stroke="#4f9d4a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M150 370 q-24 -4 -30 -20 q20 0 30 14z M150 345 q22 -6 30 -22 q-20 2 -30 16z" fill="#5cb85a"/>
+        <g class="sunflower-head">
+          <g fill="#ffcf26">
+            <ellipse cx="150" cy="270" rx="7" ry="14"/><ellipse cx="150" cy="310" rx="7" ry="14"/>
+            <ellipse cx="130" cy="290" rx="14" ry="7"/><ellipse cx="170" cy="290" rx="14" ry="7"/>
+            <ellipse cx="136" cy="276" rx="7" ry="13" transform="rotate(-45 136 276)"/>
+            <ellipse cx="164" cy="304" rx="7" ry="13" transform="rotate(-45 164 304)"/>
+            <ellipse cx="164" cy="276" rx="7" ry="13" transform="rotate(45 164 276)"/>
+            <ellipse cx="136" cy="304" rx="7" ry="13" transform="rotate(45 136 304)"/>
+          </g>
+          <circle cx="150" cy="290" r="13" fill="#8a5a2b"/>
+        </g>
+      </g>
+
+      <!-- ===== รังมด (มีประตู + แสงอุ่นๆ ตอนหน้าหนาว) ===== -->
+      <g>
+        <path d="M530 422 Q652 290 774 422 Z" fill="#c98b4f"/>
+        <g fill="#a96f3a"><circle cx="600" cy="390" r="4"/><circle cx="700" cy="380" r="3.5"/><circle cx="660" cy="350" r="3"/><circle cx="728" cy="404" r="3"/></g>
+        <path class="snowcap" d="M592 356 Q652 290 712 356 q-14 8 -26 0 q-12 8 -24 0 q-12 8 -24 0 q-12 8 -24 0 q-14 8 -24 0 z" fill="#f6f9fd"/>
+        <path d="M630 422 v-26 a22 22 0 0 1 44 0 v26 z" fill="#5a3418"/>
+        <path class="door-glow" d="M634 422 v-24 a18 18 0 0 1 36 0 v24 z" fill="#ffcf6b"/>
+        <!-- กองอาหารในรัง -->
+        <g class="food" fill="#f2c14e" stroke="#d9a520" stroke-width="1">
+          <ellipse cx="642" cy="416" rx="6" ry="4"/><ellipse cx="654" cy="417" rx="6" ry="4"/>
+          <ellipse cx="664" cy="415" rx="6" ry="4"/><ellipse cx="648" cy="409" rx="6" ry="4"/><ellipse cx="660" cy="408" rx="6" ry="4"/>
+        </g>
+      </g>
+
+      <!-- ใบไม้ร่วง -->
+      <g class="leaves">
+        <ellipse cx="60"  cy="0" rx="7" ry="4" fill="#e8913a" style="animation-delay:-.5s"/>
+        <ellipse cx="160" cy="0" rx="7" ry="4" fill="#d9662b" style="animation-delay:-2.2s"/>
+        <ellipse cx="280" cy="0" rx="7" ry="4" fill="#f2b33d" style="animation-delay:-3.6s"/>
+        <ellipse cx="400" cy="0" rx="7" ry="4" fill="#e8913a" style="animation-delay:-1.4s"/>
+        <ellipse cx="520" cy="0" rx="7" ry="4" fill="#d9662b" style="animation-delay:-4.3s"/>
+        <ellipse cx="640" cy="0" rx="7" ry="4" fill="#f2b33d" style="animation-delay:-2.9s"/>
+        <ellipse cx="740" cy="0" rx="7" ry="4" fill="#e8913a" style="animation-delay:-.9s"/>
+      </g>
+
+      <!-- ===== ตั๊กแตน (หันขวา) ===== -->
+      <g transform="translate(0 416)">
+        <g class="hopper">
+          <g class="hopper-body">
+            <!-- ขาหลังฝั่งไกล -->
+            <path d="M-4 -40 L-24 -24 L-8 0" stroke="#5aa83c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+            <!-- ปีก -->
+            <ellipse cx="-12" cy="-60" rx="8" ry="24" fill="#c6ee9f" transform="rotate(14 -12 -60)"/>
+            <!-- ลำตัว -->
+            <ellipse class="skin" cx="0" cy="-55" rx="13" ry="24" fill="#7ccf4f"/>
+            <path d="M-9 -48 h18 M-10 -40 h20 M-8 -32 h16" stroke="#5aa83c" stroke-width="2"/>
+            <!-- ขาฝั่งใกล้ -->
+            <path d="M4 -38 L-16 -20 L2 0" stroke="#6cc24a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+            <ellipse cx="6" cy="-1" rx="7" ry="3" fill="#5aa83c"/>
+            <!-- ผ้าพันคอที่มดให้ -->
+            <g class="scarf">
+              <ellipse cx="4" cy="-75" rx="14" ry="5" fill="#ff5d5d"/>
+              <path d="M-6 -74 l-6 18 l8 -2 z" fill="#ff5d5d"/>
+            </g>
+            <!-- หัว หนวด -->
+            <path d="M2 -104 q-6 -20 -18 -24 M10 -104 q4 -22 16 -26" stroke="#5aa83c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="-16" cy="-128" r="3" fill="#5aa83c"/><circle cx="26" cy="-130" r="3" fill="#5aa83c"/>
+            <ellipse class="skin" cx="6" cy="-90" rx="15" ry="16" fill="#8fdb5f"/>
+            <circle cx="4" cy="-82" r="4" fill="#ff9fb0" opacity=".7"/>
+            <!-- หน้าตา 5 แบบ -->
+            <g class="hf hf-happy">
+              <circle cx="13" cy="-94" r="6" fill="#fff"/><circle cx="15" cy="-94" r="3" fill="#2b1d12"/>
+              <path d="M10 -82 q5 4 10 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="hf hf-laugh">
+              <path d="M9 -95 q5 -6 10 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M8 -84 q6 10 13 0 z" fill="#7a1f1f"/>
+            </g>
+            <g class="hf hf-sleepy">
+              <path d="M9 -93 h9" stroke="#2b1d12" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M10 -83 q4 3 8 0" stroke="#2b1d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="hf hf-cold">
+              <circle cx="13" cy="-93" r="5.5" fill="#fff"/><circle cx="14" cy="-92" r="2.6" fill="#2b1d12"/>
+              <path d="M8 -102 L18 -99" stroke="#2b1d12" stroke-width="2" stroke-linecap="round"/>
+              <path d="M9 -81 l3 -2 l3 2 l3 -2 l3 2" stroke="#2b1d12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <circle cx="4" cy="-82" r="4" fill="#9fc6ff" opacity=".9"/>
+            </g>
+            <g class="hf hf-smile">
+              <path d="M9 -94 q5 -6 10 0" stroke="#2b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M9 -83 q6 6 12 0" stroke="#2b1d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- แขนถือไวโอลิน + คันชัก -->
+            <g class="arms-violin">
+              <g transform="rotate(-32 18 -66)">
+                <ellipse cx="18" cy="-66" rx="9" ry="14" fill="#b5651d"/>
+                <ellipse cx="18" cy="-60" rx="6" ry="5" fill="#9a5216"/>
+                <rect x="16.5" y="-92" width="3" height="16" fill="#6b3a12"/>
+              </g>
+              <path d="M6 -70 L22 -78" stroke="#6cc24a" stroke-width="5" stroke-linecap="round"/>
+              <g class="bow">
+                <path d="M2 -52 L42 -72" stroke="#8b5a2b" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M2 -52 L-6 -60" stroke="#6cc24a" stroke-width="5" stroke-linecap="round"/>
+              </g>
+            </g>
+            <!-- แขนกอดตัวตอนหนาว -->
+            <g class="arms-cold">
+              <path d="M-10 -68 q12 10 22 0 M-8 -60 q12 9 20 0" stroke="#6cc24a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- ตัวโน้ต -->
+          <g class="notes" fill="#7b5cd6" font-size="22" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke">
+            <text x="34" y="-96">♪</text>
+            <text x="48" y="-112" style="animation-delay:-.8s">♫</text>
+            <text x="28" y="-124" style="animation-delay:-1.6s">♪</text>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===== มดเดินแถวขนอาหาร ===== -->
+      <g class="marchers" transform="translate(60 430)">
+        <g class="marcher"><use href="#ant-carry"/></g>
+        <g class="marcher" style="animation-delay:-2.25s"><use href="#ant-carry"/></g>
+        <g class="marcher" style="animation-delay:-4.5s"><use href="#ant-carry"/></g>
+        <g class="marcher" style="animation-delay:-6.75s"><use href="#ant-carry"/></g>
+      </g>
+
+      <!-- มดผู้ช่วย 2 ตัว ยืนข้างรัง -->
+      <g class="helpers">
+        <use href="#ant" transform="translate(712 420) scale(-1.3 1.3)"/>
+        <use href="#ant" transform="translate(745 420) scale(-1.2 1.2)"/>
+      </g>
+
+      <!-- ===== มดหัวหน้า (ตัวใหญ่ หันซ้ายไปหาตั๊กแตน) ===== -->
+      <g transform="translate(0 424)">
+        <g class="leader">
+          <g transform="scale(-1.7 1.7)">
+            <g class="leader-body">
+              <use href="#ant"/>
+              <!-- หมวกใบไม้ -->
+              <path d="M4 -25 q6 -10 14 -2 q-6 4 -14 2z" fill="#5cb85a"/>
+              <!-- เมล็ดข้าวที่ยื่นให้ตั๊กแตน -->
+              <g class="lead-grain">
+                <path d="M14 -14 l9 -4" stroke="#5a2a1c" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="27" cy="-19" rx="7" ry="4.5" fill="#f2c14e" stroke="#d9a520" stroke-width="1"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- หิมะตก -->
+      <g class="snow" fill="#fff">
+        <circle cx="30"  cy="0" r="4" style="animation-delay:-.4s"/><circle cx="90"  cy="0" r="3" style="animation-delay:-3.1s"/>
+        <circle cx="150" cy="0" r="5" style="animation-delay:-1.7s"/><circle cx="210" cy="0" r="3" style="animation-delay:-4.6s"/>
+        <circle cx="270" cy="0" r="4" style="animation-delay:-2.4s"/><circle cx="330" cy="0" r="3" style="animation-delay:-5.3s"/>
+        <circle cx="390" cy="0" r="5" style="animation-delay:-.9s"/><circle cx="450" cy="0" r="3" style="animation-delay:-3.8s"/>
+        <circle cx="510" cy="0" r="4" style="animation-delay:-2s"/><circle cx="570" cy="0" r="3" style="animation-delay:-5.7s"/>
+        <circle cx="630" cy="0" r="5" style="animation-delay:-1.2s"/><circle cx="690" cy="0" r="3" style="animation-delay:-4.1s"/>
+        <circle cx="750" cy="0" r="4" style="animation-delay:-2.8s"/><circle cx="810" cy="0" r="3" style="animation-delay:-.2s"/>
+      </g>
+
+      <!-- ===== ลูกโป่งคำพูด (ย้ายไปหาคนพูดเอง ด้วย onScene ด้านล่าง) ===== -->
+      <g id="bubble-pos" transform="translate(400 0)">
+        <g class="bubble">
+          <rect x="-175" y="120" width="350" height="98" rx="32" fill="#fff" stroke="#3b2a1a" stroke-width="3"/>
+          <g class="tail-say">
+            <path id="tail-say-path" d="M-60 214 L-90 250 L-26 214" fill="#fff" stroke="#3b2a1a" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+          <g class="tail-think" fill="#fff" stroke="#3b2a1a" stroke-width="3">
+            <circle id="think-1" cx="-70" cy="234" r="9"/>
+            <circle id="think-2" cx="-90" cy="250" r="5"/>
+          </g>
+          <text id="bubble-th" x="0" y="162" text-anchor="middle" font-size="24" font-weight="700" fill="#3b2a1a"></text>
+          <text id="bubble-en" x="0" y="196" text-anchor="middle" font-size="18" fill="#6b5a48"></text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+<script>
+// =========================================================
+// ⭐ ข้อมูลนิทานเรื่องนี้ — แก้เรื่อง/คำถามได้ที่นี่ที่เดียว ⭐
+//
+// defaults = ค่าเริ่มต้นของป้ายบนเวที
+//   season: summer ฤดูร้อน | autumn ใบไม้ร่วง | winter หน้าหนาว
+//   hopper: play สีไวโอลิน | laugh หัวเราะ | lazy นอนเล่น | cold หนาวสั่น | knock เคาะประตู | thank ขอบคุณ
+//   hface:  happy | laugh | sleepy | cold | smile
+//   ants:   march เดินแถวขนอาหาร | none
+//   leader: none | talk คุยกับตั๊กแตน | door ยืนที่ประตูรัง | share ยื่นอาหารให้
+// bubble = { type, x: กลางลูกโป่ง, tip: ปลายหางชี้หัวคนพูด, tipY }
+// sfx    = music ดนตรี | wind ลมหนาว | knock เคาะประตู | chime
+// =========================================================
+const STORY = {
+  titleEn: 'The Ant and the Grasshopper',
+  videoViewBox: '0 68 800 450',   // โหมดวิดีโอ: เลื่อนภาพขึ้น ให้ซับไตเติลไม่บังมดตัวเล็กๆ
+
+  defaults: { season: 'summer', hopper: 'play', hface: 'happy', ants: 'march', leader: 'none' },
+
+  scenes: [
+    { // ฉาก 1
+      th: 'ในฤดูร้อนที่แสนสดใส ทุ่งหญ้าเต็มไปด้วยดอกไม้และอาหารมากมาย ตั๊กแตนนั่งสีไวโอลินร้องเพลงอย่างสบายใจ',
+      en: 'In the bright summer, the meadow was full of flowers and food. A grasshopper played his violin and sang happily.',
+      hopper: 'play', hface: 'happy', ants: 'none', sfx: 'music'
+    },
+    { // ฉาก 2
+      th: 'ส่วนฝูงมดก็ช่วยกันขนเมล็ดข้าวไปเก็บไว้ในรังทุกวัน ไม่ยอมหยุดพักเลย',
+      en: 'Meanwhile, the ants carried grains of food to their nest every day, without stopping to rest.',
+      hopper: 'play', hface: 'happy'
+    },
+    { // ฉาก 3
+      th: 'ตั๊กแตนหัวเราะแล้วพูดว่า “จะรีบทำงานไปทำไม มาร้องเพลงเล่นสนุกกันดีกว่า!”',
+      en: 'The grasshopper laughed, “Why work so hard? Come and sing and play with me!”',
+      hopper: 'laugh', hface: 'laugh',
+      bubble: { type: 'say', x: 340, tip: 242, tipY: 282, th: 'มาร้องเพลงเล่นกันดีกว่า!', en: 'Come sing and play!' }
+    },
+    { // ฉาก 4
+      th: 'มดตัวหนึ่งตอบว่า “เราต้องเก็บอาหารไว้สำหรับฤดูหนาว เจ้าก็ควรเก็บไว้บ้างนะ”',
+      en: 'One ant replied, “We are saving food for the winter. You should save some too!”',
+      hopper: 'play', hface: 'happy', ants: 'none', leader: 'talk',
+      bubble: { type: 'say', x: 450, tip: 344, tipY: 356, th: 'เก็บอาหารไว้หน้าหนาวนะ', en: 'Save food for winter!' }
+    },
+    { // ฉาก 5
+      th: 'แต่ตั๊กแตนไม่สนใจ ยังคงร้องเพลงและนอนเล่นไปวันๆ จนใบไม้เริ่มเปลี่ยนสีและร่วงหล่น',
+      en: 'But the grasshopper didn\'t listen. He kept singing and lazing about, until the leaves began to change color and fall.',
+      season: 'autumn', hopper: 'lazy', hface: 'sleepy', sfx: 'music'
+    },
+    { // ฉาก 6
+      th: 'แล้วฤดูหนาวก็มาถึง หิมะตกขาวโพลน ตั๊กแตนทั้งหนาวทั้งหิว เพราะไม่ได้เก็บอาหารไว้เลย',
+      en: 'Then winter came, and snow covered everything. The grasshopper was cold and hungry, because he had saved no food at all.',
+      season: 'winter', hopper: 'cold', hface: 'cold', ants: 'none', sfx: 'wind',
+      bubble: { type: 'think', x: 410, tip: 312, tipY: 282, th: 'หิวจัง… หนาวด้วย…', en: 'So hungry… and so cold…' }
+    },
+    { // ฉาก 7
+      th: 'ตั๊กแตนเดินฝ่าหิมะไปเคาะประตูรังมด แล้วขออาหารสักเล็กน้อย',
+      en: 'The grasshopper walked through the snow, knocked on the ants\' door, and asked for a little food.',
+      season: 'winter', hopper: 'knock', hface: 'cold', ants: 'none', leader: 'door', sfx: 'knock',
+      bubble: { type: 'say', x: 420, tip: 568, tipY: 282, th: 'ขออาหารสักนิดได้ไหม?', en: 'May I have a little food?' }
+    },
+    { // ฉาก 8 (จบ)
+      th: 'มดใจดีแบ่งอาหารให้ ตั๊กแตนขอบคุณ และสัญญาว่า “ปีหน้า ข้าจะขยันเก็บอาหารเหมือนพวกเจ้า”',
+      en: 'The kind ants shared their food. The grasshopper thanked them and promised, “Next year, I will work hard and save food like you!”',
+      season: 'winter', hopper: 'thank', hface: 'smile', ants: 'none', leader: 'share', sfx: 'chime',
+      bubble: { type: 'say', x: 400, tip: 543, tipY: 282, th: 'ขอบคุณนะ ปีหน้าข้าจะขยัน!', en: 'Thank you! I\'ll work hard!' },
+      moral: { th: 'ข้อคิด: ขยันทำงานและรู้จักเก็บออมไว้ เมื่อยามลำบากจะไม่เดือดร้อน',
+               en: 'Moral: Work hard and save for tomorrow, so you are ready when hard times come.' }
+    }
+  ],
+
+  // คำถามชวนคิด — right: true คือคำตอบที่ถูก, why = คำอธิบายตอนเฉลย
+  quiz: [
+    {
+      th: 'ทำไมตั๊กแตนถึงหิวและหนาวในฤดูหนาว?',
+      en: 'Why was the grasshopper hungry and cold in winter?',
+      options: [
+        { th: 'เพราะมัวแต่เล่นทั้งฤดูร้อน ไม่เก็บอาหารไว้', en: 'He played all summer and saved no food', right: true },
+        { th: 'เพราะมดขโมยอาหารของตั๊กแตนไป',           en: 'The ants stole his food' },
+        { th: 'เพราะตั๊กแตนไม่ชอบกินอาหาร',             en: 'He did not like to eat' }
+      ],
+      why: { th: 'ตอนที่มีอาหารเยอะ ตั๊กแตนไม่ยอมเก็บไว้ พอหน้าหนาวมาจึงไม่มีอะไรกิน',
+             en: 'When food was everywhere, he did not save any, so in winter there was nothing to eat.' }
+    },
+    {
+      th: 'มดทำอะไรในฤดูร้อน?',
+      en: 'What did the ants do in summer?',
+      options: [
+        { th: 'ช่วยกันขนอาหารไปเก็บไว้ในรัง', en: 'Worked together to store food in their nest', right: true },
+        { th: 'นอนเล่นใต้ต้นไม้ทั้งวัน',      en: 'Napped under a tree all day' },
+        { th: 'ร้องเพลงกับตั๊กแตน',           en: 'Sang songs with the grasshopper' }
+      ],
+      why: { th: 'มดรู้ว่าหน้าหนาวจะหาอาหารยาก จึงขยันเก็บไว้ล่วงหน้า',
+             en: 'The ants knew food would be hard to find in winter, so they saved it early.' }
+    },
+    {
+      th: 'ถ้าหนูได้เงินค่าขนมมา หนูควรทำอย่างไรเหมือนมด?',
+      en: 'If you get pocket money, what should you do, like the ants?',
+      options: [
+        { th: 'แบ่งเก็บออมไว้บ้าง สำหรับวันข้างหน้า', en: 'Save some of it for later', right: true },
+        { th: 'ใช้หมดทันทีทุกครั้ง',                 en: 'Spend it all right away, every time' },
+        { th: 'ทำหายก็ไม่เป็นไร',                    en: 'Lose it, because it does not matter' }
+      ],
+      why: { th: 'การเก็บออมทีละนิด ทำให้เรามีใช้ในวันที่จำเป็น เหมือนมดที่มีอาหารในหน้าหนาว',
+             en: 'Saving a little at a time means you will have enough when you need it, just like the ants in winter.' }
+    }
+  ],
+
+  // เสียงประกอบเฉพาะเรื่องนี้ (tone มาจากเครื่องเล่นกลาง)
+  sounds: {
+    // ทำนองไวโอลินสั้นๆ (ซอล มี ซอล โด เร มี เร)
+    music() { [392, 330, 392, 523, 587, 659, 587].forEach((f, k) => tone(f, .3 + k * .22, .3, 'sawtooth', .035)); },
+    // ลมหนาวหวีดหวิว
+    wind() {
+      const { o, t } = tone(260, .3, 2.2, 'triangle', .05);
+      o.frequency.linearRampToValueAtTime(420, t + 1.1);
+      o.frequency.linearRampToValueAtTime(240, t + 2.2);
+    },
+    // ก๊อก ก๊อก ก๊อก
+    knock() { [1.6, 1.85, 2.1].forEach(at => tone(160, at, .09, 'square', .12)); }
+  },
+
+  // ทุกครั้งที่เปลี่ยนฉาก: ย้ายลูกโป่งคำพูดไปอยู่เหนือคนพูด และหันหางไปหาหัวคนพูด
+  onScene(s) {
+    const b = s.bubble;
+    if (!b) return;
+    const t  = b.tip - b.x;
+    const ty = b.tipY || 250;
+    let a = t < 0 ? t + 18 : t - 52;
+    a = Math.max(-155, Math.min(121, a));
+    document.getElementById('bubble-pos').setAttribute('transform', `translate(${b.x} 0)`);
+    document.getElementById('tail-say-path').setAttribute('d', `M${a} 214 L${t} ${ty} L${a + 34} 214`);
+    document.getElementById('think-1').setAttribute('cx', t * 0.8);
+    document.getElementById('think-2').setAttribute('cx', t);
+    document.getElementById('think-2').setAttribute('cy', ty - 4);
+  }
+};
+</script>
+<!-- เครื่องเล่นนิทานที่ทุกเรื่องใช้ร่วมกัน -->
+<script src="../common/story-engine.js"></script>
+</body>
+</html>
